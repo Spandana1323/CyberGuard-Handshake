@@ -1,0 +1,117 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CyberGuard Handshake Simulator</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #101827;
+  color: white;
+  text-align: center;
+  padding: 25px;
+}
+.container {
+  max-width: 650px;
+  margin: auto;
+  background: #1d2b40;
+  padding: 25px;
+  border-radius: 15px;
+}
+h1 { color: #45d6c5; }
+.stage {
+  background: #293b52;
+  padding: 15px;
+  margin: 12px 0;
+  border-radius: 8px;
+  text-align: left;
+}
+button {
+  background: #19b9a8;
+  color: #071c22;
+  border: none;
+  padding: 12px 22px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-weight: bold;
+  margin: 8px;
+}
+button:hover { background: #45d6c5; }
+#status {
+  margin-top: 20px;
+  color: #45d6c5;
+  font-weight: bold;
+}
+</style>
+</head>
+<body><div class="container">
+<h1>CyberGuard Handshake</h1>
+<p>Secure Identity Verification Simulator</p><div class="stage">1. Initiation - Client requests a connection</div>
+<div class="stage">2. Challenge - Server sends a challenge</div>
+<div class="stage">3. Verification - Identity is checked</div>
+<div class="stage">4. Delegation - Limited permissions are granted</div>
+<div class="stage">5. Receipt - Transaction result is recorded</div><button onclick="startHandshake()">Start Handshake</button>
+<button onclick="resetHandshake()">Reset</button>
+
+<div id="status">Waiting to start...</div>
+</div><script>
+const stages = [
+"Initiation completed.",
+"Challenge generated.",
+"Identity verification simulated successfully.",
+"Limited permission delegation simulated.",
+"Handshake completed. Demo receipt recorded."
+];
+
+let current = 0;
+
+function startHandshake() {
+  if (current < stages.length) {
+    document.getElementById("status").innerText =
+      "Step " + (current + 1) + ": " + stages[current];
+    current++;
+  } else {
+    document.getElementById("status").innerText =
+      "All five stages completed. Reset to try again.";
+  }
+}
+
+function resetHandshake() {
+  current = 0;
+  document.getElementById("status").innerText =
+    "Waiting to start...";
+}
+</script>
+<section>
+  <h2>SHA-256 Challenge Verification</h2>
+  <p>Click below to test cryptographic verification.</p>
+  <button onclick="runCryptoDemo()">Run Verification</button>
+  <pre id="cryptoOutput">Waiting for verification...</pre>
+</section>
+
+<script>
+async function runCryptoDemo() {
+  const output = document.getElementById("cryptoOutput");
+
+  try {
+    const challenge = crypto.getRandomValues(new Uint8Array(16));
+
+    const hash = await crypto.subtle.digest("SHA-256", challenge);
+
+    const hashArray = Array.from(new Uint8Array(hash));
+    const hashHex = hashArray.map(b =>
+      b.toString(16).padStart(2, "0")
+    ).join("");
+
+    output.textContent =
+      "SUCCESS: SHA-256 verification completed.\nHash: " + hashHex;
+
+  } catch (error) {
+    output.textContent = "FAILED: " + error.message;
+  }
+}
+</script>
+</body>
+</html>
+
+
