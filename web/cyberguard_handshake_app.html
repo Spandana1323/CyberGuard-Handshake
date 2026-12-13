@@ -110,136 +110,159 @@ async function runCryptoDemo() {
     output.textContent = "FAILED: " + error.message;
   }
 }
-async function connectBackend() {
-  const output = document.getElementById("cryptoOutput");
+</script>
+<section>
+  <h2>Backend Connection Test</h2>
+  <section>
+    <section>
+  <h2>Secure Token Generation</h2>
+  <button onclick="generateToken()">Generate Token</button>
+  <pre id="tokenOutput">Waiting for token...</pre>
+</section>
+<section>
+  <h2>Secure Token Verification</h2>
+  <button onclick="verifyGeneratedToken()">Verify Generated Token</button>
+  <pre id="verifyOutput">Waiting for verification...</pre>
+</section>
+<script>
+async function verifyGeneratedToken() {
+  const output = document.getElementById("verifyOutput");
 
   try {
-    const response = await fetch("http://127.0.0.1:5000/handshake", {
+    const tokenData = JSON.parse(
+      document.getElementById("tokenOutput").textContent
+    );
+
+    if (!tokenData.token || !tokenData.token_hash) {
+      output.textContent = "Generate a token first.";
+      return;
+    }
+
+    const response = await fetch("http://127.0.0.1:5000/verify-token", {
       method: "POST",
       headers: {
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        client_id: "client001"
+        token: tokenData.token,
+        token_hash: tokenData.token_hash
       })
     });
 
     const result = await response.json();
-
     output.textContent = JSON.stringify(result, null, 2);
 
   } catch (error) {
-    output.textContent = "Backend connection failed: " + error.message;
-  }
-}async function connectBackend() {
-  const output = document.getElementById("cryptoOutput");
-
-  try {
-    const response = await fetch("http://127.0.0.1:5000/handshake", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        client_id: "client001"
-      })
-    });
-
-    const result = await response.json();
-
-    output.textContent = JSON.stringify(result, null, 2);
-
-  } catch (error) {
-    output.textContent = "Backend connection failed: " + error.message;
-  }
-}async function connectBackend() {
-  const output = document.getElementById("cryptoOutput");
-
-  try {
-    const response = await fetch("http://127.0.0.1:5000/handshake", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        client_id: "client001"
-      })
-    });
-
-    const result = await response.json();
-
-    output.textContent = JSON.stringify(result, null, 2);
-
-  } catch (error) {
-    output.textContent = "Backend connection failed: " + error.message;
-  }
-}async function connectBackend() {
-  const output = document.getElementById("cryptoOutput");
-
-  try {
-    const response = await fetch("http://127.0.0.1:5000/handshake", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        client_id: "client001"
-      })
-    });
-
-    const result = await response.json();
-
-    output.textContent = JSON.stringify(result, null, 2);
-
-  } catch (error) {
-    output.textContent = "Backend connection failed: " + error.message;
-  }
-}async function connectBackend() {
-  const output = document.getElementById("cryptoOutput");
-
-  try {
-    const response = await fetch("http://127.0.0.1:5000/handshake", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        client_id: "client001"
-      })
-    });
-
-    const result = await response.json();
-
-    output.textContent = JSON.stringify(result, null, 2);
-
-  } catch (error) {
-    output.textContent = "Backend connection failed: " + error.message;
-  }
-}
-async function connectBackend() {
-  const output = document.getElementById("cryptoOutput");
-
-  try {
-    const response = await fetch("http://127.0.0.1:5000/handshake", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        client_id: "client001"
-      })
-    });
-
-    const result = await response.json();
-
-    output.textContent = JSON.stringify(result, null, 2);
-
-  } catch (error) {
-    output.textContent = "Backend connection failed: " + error.message;
+    output.textContent = "Verification failed: " + error.message;
   }
 }
 </script>
-<button onclick="connectBackend()">Test Backend Connection</button>
+
+<script>
+async function generateToken() {
+  const output = document.getElementById("tokenOutput");
+
+  try {
+    const response = await fetch("http://127.0.0.1:5000/generate-token", {
+      method: "POST"
+    });
+
+    const data = await response.json();
+    output.textContent = JSON.stringify(data, null, 2);
+  } catch (error) {
+    output.textContent = "Token generation failed: " + error.message;
+  }
+}
+</script>
+    <section>
+  <h2>Handshake API Test</h2>
+  <button onclick="testHandshake()">Run Handshake Test</button>
+  <pre id="handshakeOutput">Waiting for handshake...</pre>
+</section>
+
+<section>
+  <h2>Backend Connection Test</h2>
+  <button onclick="testBackend()">Test Backend Connection</button>
+  <pre id="backendOutput">Waiting for connection...</pre>
+</section>
+
+<script>
+async function testHandshake() {
+  const output = document.getElementById("handshakeOutput");
+
+  try {
+    const response = await fetch("http://127.0.0.1:5000/handshake", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({client_id: "client001"})
+    });
+
+    const data = await response.json();
+    output.textContent = JSON.stringify(data, null, 2);
+  } catch (error) {
+    output.textContent = "Handshake failed: " + error.message;
+  }
+}
+
+async function testBackend() {
+  const output = document.getElementById("backendOutput");
+
+  try {
+    const response = await fetch("http://127.0.0.1:5000/health");
+    const data = await response.json();
+    output.textContent = JSON.stringify(data, null, 2);
+  } catch (error) {
+    output.textContent = "Connection failed: " + error.message;
+  }
+}
+</script>
+  <h2>Handshake API Test</h2>
+  <button onclick="testHandshake()">Run Handshake Test</button>
+  <pre id="handshakeOutput">Waiting for handshake...</pre>
+</section>
+
+<script>
+async function testHandshake() {
+  const output = document.getElementById("handshakeOutput");
+
+  try {
+    const response = await fetch("http://127.0.0.1:5000/handshake", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        client_id: "client001"
+      })
+    });
+
+    const data = await response.json();
+    output.textContent = JSON.stringify(data, null, 2);
+  } catch (error) {
+    output.textContent = "Handshake failed: " + error.message;
+  }
+}
+</script>
+  <button onclick="testBackend()">Test Backend Connection</button>
+  <pre id="backendOutput">Waiting for connection...</pre>
+</section>
+
+<script>
+async function testBackend() {
+  const output = document.getElementById("backendOutput");
+
+  output.textContent = "Connecting to backend...";
+
+  try {
+    const response = await fetch("http://127.0.0.1:5000/health");
+    const data = await response.json();
+
+    output.textContent = JSON.stringify(data, null, 2);
+  } catch (error) {
+    output.textContent = "Connection failed: " + error.message;
+  }
+}
+</script>
 </body>
 </html>
 
