@@ -110,7 +110,136 @@ async function runCryptoDemo() {
     output.textContent = "FAILED: " + error.message;
   }
 }
+async function connectBackend() {
+  const output = document.getElementById("cryptoOutput");
+
+  try {
+    const response = await fetch("http://127.0.0.1:5000/handshake", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        client_id: "client001"
+      })
+    });
+
+    const result = await response.json();
+
+    output.textContent = JSON.stringify(result, null, 2);
+
+  } catch (error) {
+    output.textContent = "Backend connection failed: " + error.message;
+  }
+}async function connectBackend() {
+  const output = document.getElementById("cryptoOutput");
+
+  try {
+    const response = await fetch("http://127.0.0.1:5000/handshake", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        client_id: "client001"
+      })
+    });
+
+    const result = await response.json();
+
+    output.textContent = JSON.stringify(result, null, 2);
+
+  } catch (error) {
+    output.textContent = "Backend connection failed: " + error.message;
+  }
+}async function connectBackend() {
+  const output = document.getElementById("cryptoOutput");
+
+  try {
+    const response = await fetch("http://127.0.0.1:5000/handshake", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        client_id: "client001"
+      })
+    });
+
+    const result = await response.json();
+
+    output.textContent = JSON.stringify(result, null, 2);
+
+  } catch (error) {
+    output.textContent = "Backend connection failed: " + error.message;
+  }
+}async function connectBackend() {
+  const output = document.getElementById("cryptoOutput");
+
+  try {
+    const response = await fetch("http://127.0.0.1:5000/handshake", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        client_id: "client001"
+      })
+    });
+
+    const result = await response.json();
+
+    output.textContent = JSON.stringify(result, null, 2);
+
+  } catch (error) {
+    output.textContent = "Backend connection failed: " + error.message;
+  }
+}async function connectBackend() {
+  const output = document.getElementById("cryptoOutput");
+
+  try {
+    const response = await fetch("http://127.0.0.1:5000/handshake", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        client_id: "client001"
+      })
+    });
+
+    const result = await response.json();
+
+    output.textContent = JSON.stringify(result, null, 2);
+
+  } catch (error) {
+    output.textContent = "Backend connection failed: " + error.message;
+  }
+}
+async function connectBackend() {
+  const output = document.getElementById("cryptoOutput");
+
+  try {
+    const response = await fetch("http://127.0.0.1:5000/handshake", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        client_id: "client001"
+      })
+    });
+
+    const result = await response.json();
+
+    output.textContent = JSON.stringify(result, null, 2);
+
+  } catch (error) {
+    output.textContent = "Backend connection failed: " + error.message;
+  }
+}
 </script>
+<button onclick="connectBackend()">Test Backend Connection</button>
 </body>
 </html>
 
