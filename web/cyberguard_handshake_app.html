@@ -1,8 +1,10 @@
-<!DOCTYPE html><html lang="en">
+<!DOCTYPE html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CyberGuard Handshake Simulator</title>
+
 <style>
 body {
   font-family: Arial, sans-serif;
@@ -12,13 +14,13 @@ body {
   padding: 25px;
 }
 .container {
-  max-width: 650px;
+  max-width: 750px;
   margin: auto;
   background: #1d2b40;
   padding: 25px;
   border-radius: 15px;
 }
-h1 { color: #45d6c5; }
+h1, h2 { color: #45d6c5; }
 .stage {
   background: #293b52;
   padding: 15px;
@@ -37,24 +39,75 @@ button {
   margin: 8px;
 }
 button:hover { background: #45d6c5; }
-#status {
-  margin-top: 20px;
+#status { color: #45d6c5; font-weight: bold; }
+section {
+  background: #293b52;
+  padding: 18px;
+  margin: 18px 0;
+  border-radius: 10px;
+}
+pre {
+  background: #101827;
   color: #45d6c5;
-  font-weight: bold;
+  padding: 12px;
+  border-radius: 7px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-align: left;
 }
 </style>
 </head>
-<body><div class="container">
+
+<body>
+<div class="container">
+
 <h1>CyberGuard Handshake</h1>
-<p>Secure Identity Verification Simulator</p><div class="stage">1. Initiation - Client requests a connection</div>
+<p>Secure Identity Verification Simulator</p>
+
+<div class="stage">1. Initiation - Client requests a connection</div>
 <div class="stage">2. Challenge - Server sends a challenge</div>
 <div class="stage">3. Verification - Identity is checked</div>
-<div class="stage">4. Delegation - Limited permissions are granted</div>
-<div class="stage">5. Receipt - Transaction result is recorded</div><button onclick="startHandshake()">Start Handshake</button>
+<div class="stage">4. Delegation - Limited permissions are simulated</div>
+<div class="stage">5. Receipt - Transaction result is recorded</div>
+
+<button onclick="startHandshake()">Start Handshake</button>
 <button onclick="resetHandshake()">Reset</button>
 
 <div id="status">Waiting to start...</div>
-</div><script>
+
+<section>
+<h2>SHA-256 Challenge Hash Demo</h2>
+<button onclick="runCryptoDemo()">Run Verification</button>
+<pre id="cryptoOutput">Waiting for verification...</pre>
+</section>
+
+<section>
+<h2>Backend Connection Test</h2>
+<button onclick="testBackend()">Test Backend Connection</button>
+<pre id="backendOutput">Waiting for connection...</pre>
+</section>
+
+<section>
+<h2>Handshake API Test</h2>
+<button onclick="testHandshake()">Run Handshake Test</button>
+<pre id="handshakeOutput">Waiting for handshake...</pre>
+</section>
+
+<section>
+<h2>Secure Token Generation</h2>
+<button onclick="generateToken()">Generate Token</button>
+<pre id="tokenOutput">Waiting for token...</pre>
+</section>
+
+<section>
+<h2>Secure Token Verification</h2>
+<button onclick="verifyGeneratedToken()">Verify Generated Token</button>
+<pre id="verifyOutput">Waiting for verification...</pre>
+</section>
+
+</div>
+
+<script>
 const stages = [
 "Initiation completed.",
 "Challenge generated.",
@@ -81,50 +134,80 @@ function resetHandshake() {
   document.getElementById("status").innerText =
     "Waiting to start...";
 }
-</script>
-<section>
-  <h2>SHA-256 Challenge Verification</h2>
-  <p>Click below to test cryptographic verification.</p>
-  <button onclick="runCryptoDemo()">Run Verification</button>
-  <pre id="cryptoOutput">Waiting for verification...</pre>
-</section>
 
-<script>
 async function runCryptoDemo() {
   const output = document.getElementById("cryptoOutput");
 
   try {
     const challenge = crypto.getRandomValues(new Uint8Array(16));
-
     const hash = await crypto.subtle.digest("SHA-256", challenge);
 
-    const hashArray = Array.from(new Uint8Array(hash));
-    const hashHex = hashArray.map(b =>
-      b.toString(16).padStart(2, "0")
-    ).join("");
+    const hashHex = Array.from(new Uint8Array(hash))
+      .map(b => b.toString(16).padStart(2, "0"))
+      .join("");
 
     output.textContent =
-      "SUCCESS: SHA-256 verification completed.\nHash: " + hashHex;
-
+      "SUCCESS: SHA-256 hash generated.\nHash: " + hashHex;
   } catch (error) {
     output.textContent = "FAILED: " + error.message;
   }
 }
-</script>
-<section>
-  <h2>Backend Connection Test</h2>
-  <section>
-    <section>
-  <h2>Secure Token Generation</h2>
-  <button onclick="generateToken()">Generate Token</button>
-  <pre id="tokenOutput">Waiting for token...</pre>
-</section>
-<section>
-  <h2>Secure Token Verification</h2>
-  <button onclick="verifyGeneratedToken()">Verify Generated Token</button>
-  <pre id="verifyOutput">Waiting for verification...</pre>
-</section>
-<script>
+
+async function testBackend() {
+  const output = document.getElementById("backendOutput");
+  output.textContent = "Connecting...";
+
+  try {
+    const response = await fetch("http://127.0.0.1:5000/health");
+    const data = await response.json();
+
+    if (!response.ok) throw new Error(data.message || "Request failed");
+
+    output.textContent = JSON.stringify(data, null, 2);
+  } catch (error) {
+    output.textContent = "Connection failed: " + error.message;
+  }
+}
+
+async function testHandshake() {
+  const output = document.getElementById("handshakeOutput");
+
+  try {
+    const response = await fetch("http://127.0.0.1:5000/handshake", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({client_id: "client001"})
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) throw new Error(data.message || "Request failed");
+
+    output.textContent = JSON.stringify(data, null, 2);
+  } catch (error) {
+    output.textContent = "Handshake failed: " + error.message;
+  }
+}
+
+async function generateToken() {
+  const output = document.getElementById("tokenOutput");
+  output.textContent = "Generating token...";
+
+  try {
+    const response = await fetch("http://127.0.0.1:5000/generate-token", {
+      method: "POST"
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) throw new Error(data.message || "Request failed");
+
+    output.textContent = JSON.stringify(data, null, 2);
+  } catch (error) {
+    output.textContent = "Token generation failed: " + error.message;
+  }
+}
+
 async function verifyGeneratedToken() {
   const output = document.getElementById("verifyOutput");
 
@@ -140,130 +223,23 @@ async function verifyGeneratedToken() {
 
     const response = await fetch("http://127.0.0.1:5000/verify-token", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
+      headers: {"Content-Type": "application/json"},
       body: JSON.stringify({
         token: tokenData.token,
         token_hash: tokenData.token_hash
       })
     });
 
-    const result = await response.json();
-    output.textContent = JSON.stringify(result, null, 2);
+    const data = await response.json();
 
+    if (!response.ok) throw new Error(data.message || "Verification failed");
+
+    output.textContent = JSON.stringify(data, null, 2);
   } catch (error) {
     output.textContent = "Verification failed: " + error.message;
   }
 }
 </script>
 
-<script>
-async function generateToken() {
-  const output = document.getElementById("tokenOutput");
-
-  try {
-    const response = await fetch("http://127.0.0.1:5000/generate-token", {
-      method: "POST"
-    });
-
-    const data = await response.json();
-    output.textContent = JSON.stringify(data, null, 2);
-  } catch (error) {
-    output.textContent = "Token generation failed: " + error.message;
-  }
-}
-</script>
-    <section>
-  <h2>Handshake API Test</h2>
-  <button onclick="testHandshake()">Run Handshake Test</button>
-  <pre id="handshakeOutput">Waiting for handshake...</pre>
-</section>
-
-<section>
-  <h2>Backend Connection Test</h2>
-  <button onclick="testBackend()">Test Backend Connection</button>
-  <pre id="backendOutput">Waiting for connection...</pre>
-</section>
-
-<script>
-async function testHandshake() {
-  const output = document.getElementById("handshakeOutput");
-
-  try {
-    const response = await fetch("http://127.0.0.1:5000/handshake", {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({client_id: "client001"})
-    });
-
-    const data = await response.json();
-    output.textContent = JSON.stringify(data, null, 2);
-  } catch (error) {
-    output.textContent = "Handshake failed: " + error.message;
-  }
-}
-
-async function testBackend() {
-  const output = document.getElementById("backendOutput");
-
-  try {
-    const response = await fetch("http://127.0.0.1:5000/health");
-    const data = await response.json();
-    output.textContent = JSON.stringify(data, null, 2);
-  } catch (error) {
-    output.textContent = "Connection failed: " + error.message;
-  }
-}
-</script>
-  <h2>Handshake API Test</h2>
-  <button onclick="testHandshake()">Run Handshake Test</button>
-  <pre id="handshakeOutput">Waiting for handshake...</pre>
-</section>
-
-<script>
-async function testHandshake() {
-  const output = document.getElementById("handshakeOutput");
-
-  try {
-    const response = await fetch("http://127.0.0.1:5000/handshake", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        client_id: "client001"
-      })
-    });
-
-    const data = await response.json();
-    output.textContent = JSON.stringify(data, null, 2);
-  } catch (error) {
-    output.textContent = "Handshake failed: " + error.message;
-  }
-}
-</script>
-  <button onclick="testBackend()">Test Backend Connection</button>
-  <pre id="backendOutput">Waiting for connection...</pre>
-</section>
-
-<script>
-async function testBackend() {
-  const output = document.getElementById("backendOutput");
-
-  output.textContent = "Connecting to backend...";
-
-  try {
-    const response = await fetch("http://127.0.0.1:5000/health");
-    const data = await response.json();
-
-    output.textContent = JSON.stringify(data, null, 2);
-  } catch (error) {
-    output.textContent = "Connection failed: " + error.message;
-  }
-}
-</script>
 </body>
 </html>
-
-
